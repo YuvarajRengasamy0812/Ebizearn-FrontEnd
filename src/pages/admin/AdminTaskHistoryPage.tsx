@@ -20,6 +20,7 @@ import { taskHistoryApi, getApiError } from '../../api';
 import type { TaskHistoryFilter, TaskHistoryRow } from '../../api';
 import { PageHeader, SearchInput, LoadingBlock, ErrorBlock, fmtMoney } from '../../components/common/ui';
 import { RewardStatusBadge } from '../../components/task/RewardStatusBadge';
+import { PostStatusBadge } from '../../components/task/PostStatusBadge';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { PlatformBrandIcon } from '../../components/common/PlatformBrandIcon';
 
@@ -281,7 +282,12 @@ export const AdminTaskHistoryPage: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-4 py-3.5"><ProofSummary row={r} /></td>
-                    <td className="px-4 py-3.5"><RewardStatusBadge status={r.status} rewardStatus={r.reward_status} /></td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex flex-col items-start gap-1">
+                        <RewardStatusBadge status={r.status} rewardStatus={r.reward_status} />
+                        <PostStatusBadge status={r.post_status} lastCheckedAt={r.last_monitored_at} postUrl={r.post_url} compact />
+                      </div>
+                    </td>
                     <td className="px-4 py-3.5 text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed whitespace-nowrap">
                       <p>Started {when(r.started_at)}</p>
                       {r.submitted_at && <p>Submitted {when(r.submitted_at)}</p>}
@@ -320,7 +326,10 @@ export const AdminTaskHistoryPage: React.FC = () => {
                       <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">{r.user?.email}</p>
                     </div>
                   </div>
-                  <RewardStatusBadge status={r.status} rewardStatus={r.reward_status} />
+                  <div className="flex flex-col items-end gap-1">
+                    <RewardStatusBadge status={r.status} rewardStatus={r.reward_status} />
+                    <PostStatusBadge status={r.post_status} lastCheckedAt={r.last_monitored_at} postUrl={r.post_url} compact />
+                  </div>
                 </div>
                 <div className="mt-3 flex items-center gap-2.5 min-w-0">
                   {r.task?.platform && <PlatformBrandIcon platform={r.task.platform} className="w-6 h-6 shrink-0" />}

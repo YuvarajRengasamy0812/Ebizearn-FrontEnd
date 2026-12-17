@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Clock, Inbox, Loader2, UserPlus } from 'lucide-react';
+import { Bell, CheckCircle2, Clock, CloudOff, Inbox, Loader2, PencilLine, Trash2, UserPlus, Wallet } from 'lucide-react';
 import { notificationsApi } from '../../api';
 import type { AppNotification } from '../../api';
 import { EmptyState } from '../../components/common/EmptyState';
 import { UserAvatar } from '../../components/common/UserAvatar';
+import { PlatformBrandIcon } from '../../components/common/PlatformBrandIcon';
 
 const relativeTime = (iso: string) => {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
@@ -15,6 +16,17 @@ const relativeTime = (iso: string) => {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   return days < 30 ? `${days}d ago` : new Date(iso).toLocaleDateString();
+};
+
+/** Icon for a server notification kind (Instagram post watch, rewards); followers use their avatar. */
+const KIND_ICON: Record<string, React.ReactNode> = {
+  post_published: <PlatformBrandIcon platform="instagram" className="w-5 h-5" />,
+  post_restored: <CheckCircle2 className="w-5 h-5 text-emerald-500" />,
+  post_edited: <PencilLine className="w-5 h-5 text-amber-500" />,
+  post_deleted: <Trash2 className="w-5 h-5 text-red-500" />,
+  post_unreachable: <CloudOff className="w-5 h-5 text-gray-400" />,
+  reward_released: <CheckCircle2 className="w-5 h-5 text-emerald-500" />,
+  reward_refunded: <Wallet className="w-5 h-5 text-[#168BFF]" />,
 };
 
 /** Business → Notifications: new followers (with who they are) and other account updates. */
@@ -89,7 +101,7 @@ export const BusinessNotificationsPage: React.FC = () => {
                   <UserAvatar src={person.avatar_url} name={person.name} size="md" />
                 ) : (
                   <div className="w-10 h-10 rounded-xl bg-gray-50 dark:bg-white/5 flex items-center justify-center shrink-0">
-                    <UserPlus className="w-5 h-5 text-[#168BFF]" />
+                    {KIND_ICON[n.kind] ?? <UserPlus className="w-5 h-5 text-[#168BFF]" />}
                   </div>
                 )}
                 <div className="flex-1 min-w-0">

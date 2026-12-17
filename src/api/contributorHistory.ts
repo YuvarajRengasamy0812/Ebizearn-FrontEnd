@@ -1,4 +1,5 @@
 import { api, type ApiResponse } from './client';
+import type { PostStatus } from '../types';
 
 export type ContributorHistoryFilter = 'all' | 'in_progress' | 'in_review' | 'pending_reward' | 'completed' | 'rejected' | 'expired';
 
@@ -11,6 +12,8 @@ export interface ContributorHistoryRow {
   submitted_at: string | null;
   reviewed_at: string | null;
   final_check_due_at: string | null;
+  post_status?: PostStatus | null;
+  last_monitored_at?: string | null;
   task: { id: number; uuid: string; title: string; category: string | null; platform: string | null; reward_cents: number; brand: string | null } | null;
   proof: { has_link: boolean; files: number; thumb: string | null };
 }
@@ -38,6 +41,7 @@ export interface ContributorHistoryDetail {
     proof: { url?: string; text_answer?: string; note?: string };
     files: { id: number; url: string; mime_type: string | null; uploaded_at: string | null }[];
     reward_status: string | null; final_check_due_at: string | null; post_url: string | null;
+    post_status?: PostStatus | null; last_monitored_at?: string | null; published_via?: 'ebizearn' | null;
   } | null;
   /** Your appeal of a rejection, if any: open → upheld (second review) | denied. */
   appeal: { status: 'open' | 'upheld' | 'denied'; reason: string; review_notes: string | null; created_at: string; decided_at: string | null } | null;

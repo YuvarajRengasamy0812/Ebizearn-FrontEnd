@@ -27,6 +27,16 @@ export function notificationView(log: AuditLog): NotificationView {
     'kyc.rejected': () => ({ text: `${who} rejected KYC for ${log.entity_name ?? 'a user'}`, tone: 'red', link: '/admin/kyc' }),
     'profile.country_change_requested': () => ({ text: `${who} asked to change their country`, tone: 'amber', link: '/admin/kyc' }),
     'submission.created': () => ({ text: `${who} submitted proof for ${what || 'a task'}`, tone: 'amber', link: '/admin/verification' }),
+    // Instagram task posts: published from eBizEarn, then the 6-hourly watch.
+    'submission.post_published': () => ({ text: `${who} posted ${what || 'a task'} on Instagram`, tone: 'blue', link: '/admin/task-history' }),
+    'submission.post_edited': () => ({
+      text: `${who} edited their Instagram post for ${what || 'a task'}${after.still_meets_task === false ? ' — required text missing' : ''}`,
+      tone: after.still_meets_task === false ? 'red' : 'amber',
+      link: '/admin/task-history',
+    }),
+    'submission.post_deleted': () => ({ text: `${who} deleted their Instagram post for ${what || 'a task'}`, tone: 'red', link: '/admin/task-history' }),
+    'submission.post_restored': () => ({ text: `${who}'s Instagram post for ${what || 'a task'} is live again`, tone: 'green', link: '/admin/task-history' }),
+    'submission.post_unreachable': () => ({ text: `Could not check ${who}'s Instagram post for ${what || 'a task'}`, tone: 'gray', link: '/admin/task-history' }),
     'withdrawal.requested': () => ({ text: `${who} requested a withdrawal ${money(after.amount_cents as number)}`.trim(), tone: 'amber', link: '/admin/withdrawals' }),
     'deposit.requested': () => ({ text: `${who} submitted a deposit for approval`, tone: 'amber', link: '/admin/deposits' }),
     'campaign.created': () => ({ text: `${who} created campaign ${what}`, tone: 'violet' }),

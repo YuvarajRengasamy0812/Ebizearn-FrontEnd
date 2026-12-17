@@ -394,9 +394,17 @@ export interface TaskSubmission {
   final_checked_at?: string | null;
   platform_post_url?: string | null;
   auto_verify_status?: string | null;
+  /** 'ebizearn' when the post was published from the task page through the Instagram API. */
+  published_via?: 'ebizearn' | null;
+  /** What the 6-hourly Instagram check last found. */
+  post_status?: PostStatus | null;
+  post_status_changed_at?: string | null;
+  last_monitored_at?: string | null;
   /** API field name (Laravel snake_cases relations). */
   ai_result?: AiVerificationResult;
 }
+
+export type PostStatus = 'live' | 'edited' | 'deleted' | 'unreachable';
 
 export interface SubmissionFile {
   id: number;

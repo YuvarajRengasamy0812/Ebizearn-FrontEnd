@@ -7,6 +7,7 @@ import { useMoney } from '../../hooks/useMoney';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PlatformBrandIcon } from '../../components/common/PlatformBrandIcon';
 import { RewardStatusBadge } from '../../components/task/RewardStatusBadge';
+import { PostStatusBadge } from '../../components/task/PostStatusBadge';
 
 const TABS: { key: ContributorHistoryFilter; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -143,6 +144,7 @@ export const ContributorTaskHistoryPage: React.FC = () => {
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <RewardStatusBadge status={r.status} rewardStatus={r.reward_status} className="!text-[10px] !py-0" />
+                  <PostStatusBadge status={r.post_status} lastCheckedAt={r.last_monitored_at} compact />
                   {r.task?.category && <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400">{r.task.category}</span>}
                 </div>
                 <p className="mt-1 text-sm font-black text-gray-900 dark:text-gray-100 truncate">{r.task?.title ?? 'Task removed'}</p>

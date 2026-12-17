@@ -1,4 +1,5 @@
 import { api, type ApiResponse } from './client';
+import type { PostStatus } from '../types';
 
 /** Task History filter tabs (GET /staff/task-history?status=). */
 export type TaskHistoryFilter =
@@ -42,6 +43,11 @@ export interface TaskHistoryRow {
   reward_status: RewardStatus | null;
   final_check_due_at: string | null;
   auto_verify_status: 'pending' | 'running' | 'done' | null;
+  /** 6-hourly Instagram post watch. */
+  post_status?: PostStatus | null;
+  last_monitored_at?: string | null;
+  published_via?: 'ebizearn' | null;
+  post_url?: string | null;
   proof: { has_link: boolean; images: number; videos: number; thumb: string | null };
 }
 
@@ -160,6 +166,10 @@ export interface TaskHistoryDetail {
     platform_media_id: string | null;
     platform_post_url: string | null;
     platform_posted_at: string | null;
+    published_via?: 'ebizearn' | null;
+    post_status?: PostStatus | null;
+    post_status_changed_at?: string | null;
+    last_monitored_at?: string | null;
     post_verifications?: PostVerificationRecord[];
     appeal?: { id: number; status: 'open' | 'upheld' | 'denied'; reason: string; review_notes: string | null; created_at: string; reviewed_at: string | null; reviewer?: { id: number; name: string } | null } | null;
     business_reason: string | null;

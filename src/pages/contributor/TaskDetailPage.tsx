@@ -31,6 +31,8 @@ import { humanizeRetention, initials, proofRequirementLabels } from '../../compo
 import { EmptyState } from '../../components/common/EmptyState';
 import { useRequireVerifiedEmail } from '../../components/auth/EmailVerification';
 import { ReadyToPostCard } from '../../components/task/ReadyToPostCard';
+import { InstagramPublishCard } from '../../components/task/InstagramPublishCard';
+import { PostStatusBadge } from '../../components/task/PostStatusBadge';
 import { PostImagePlaceholder } from '../../components/campaign/PostImagePicker';
 
 /**
@@ -353,6 +355,14 @@ export const TaskDetailPage: React.FC = () => {
                     <p className="text-[11px] text-gray-500 dark:text-gray-400">Track your verification below — it's updated from the platform.</p>
                   </div>
                 </div>
+                {(submission.published_via === 'ebizearn' || submission.post_status) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {submission.published_via === 'ebizearn' && (
+                      <span className="text-[11px] font-bold text-pink-600 dark:text-pink-300">Posted on Instagram from eBizEarn</span>
+                    )}
+                    <PostStatusBadge status={submission.post_status} lastCheckedAt={submission.last_monitored_at} postUrl={submission.platform_post_url} />
+                  </div>
+                )}
                 <div className="pt-1">
                   <VerificationTimeline status={submission.status} aiResult={submission.aiResult} />
                 </div>
@@ -464,6 +474,15 @@ export const TaskDetailPage: React.FC = () => {
                     error={postContent.error}
                   />
                 )}
+
+                {/* One-tap publish on the contributor's Instagram (hidden unless switched on). */}
+                <InstagramPublishCard
+                  taskKey={String(task.uuid || task.id)}
+                  caption={postContent.text}
+                  contentImageUrl={postContent.imageUrl || task.postImageUrl || null}
+                  media={task.campaign?.media ?? []}
+                  onPublished={(sub) => setSubmission(sub)}
+                />
 
                 {task.targetUrl && (
                   <a

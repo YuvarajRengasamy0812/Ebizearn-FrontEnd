@@ -13,6 +13,7 @@ import { businessApi, getApiError } from '../../api';
 import { toast } from '../../utils/toast';
 import type { TaskSubmission } from '../../types';
 import { EmptyState } from '../../components/common/EmptyState';
+import { PostStatusBadge } from '../../components/task/PostStatusBadge';
 
 type Filter = 'all' | 'review' | 'awaiting' | 'verified' | 'rejected';
 
@@ -288,6 +289,7 @@ export const BusinessSubmissionsPage: React.FC = () => {
                 <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${reviewState(s).style}`}>
                   {reviewState(s).label}
                 </span>
+                <PostStatusBadge status={s.post_status} lastCheckedAt={s.last_monitored_at} postUrl={s.platform_post_url} compact />
                 <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium">
                   {new Date(s.created_at).toLocaleDateString()}
                 </span>
@@ -352,6 +354,11 @@ export const BusinessSubmissionsPage: React.FC = () => {
             <span className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-4 ${reviewState(selected).style}`}>
               {reviewState(selected).label}
             </span>
+            {selected.post_status && (
+              <div className="mb-4 -mt-2">
+                <PostStatusBadge status={selected.post_status} lastCheckedAt={selected.last_monitored_at} postUrl={selected.platform_post_url} />
+              </div>
+            )}
 
             {selected.proof_data_json?.url && (
               <div className="bg-gray-50 dark:bg-white/5 rounded-xl p-4 mb-4">

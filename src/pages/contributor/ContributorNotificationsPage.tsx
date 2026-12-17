@@ -29,6 +29,20 @@ interface NotificationItem {
   link?: string;
 }
 
+/** Server notification kind → icon group (Instagram post watch, rewards, follows). */
+const SERVER_KINDS: Record<string, NotificationItem['kind']> = {
+  new_task: 'new_task',
+  followed_back: 'referral',
+  post_published: 'approved',
+  post_restored: 'approved',
+  post_edited: 'action_required',
+  post_unreachable: 'action_required',
+  post_deleted: 'rejected',
+  reward_released: 'reward',
+  reward_refunded: 'rejected',
+  reward_review: 'action_required',
+};
+
 const READ_KEY = 'ebiz.notifications.read';
 
 function getReadSet(userId?: number | string): Set<string> {
@@ -136,7 +150,7 @@ export const ContributorNotificationsPage: React.FC = () => {
           if (n.read_at) serverRead.push(`db-${n.id}`);
           out.push({
             id: `db-${n.id}`,
-            kind: n.kind === 'new_task' ? 'new_task' : n.kind === 'followed_back' ? 'referral' : 'info',
+            kind: SERVER_KINDS[n.kind] ?? 'info',
             title: n.title,
             description: n.body,
             createdAt: n.created_at,

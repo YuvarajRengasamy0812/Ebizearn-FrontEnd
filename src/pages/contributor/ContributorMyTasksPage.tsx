@@ -19,6 +19,7 @@ import type { TaskSubmission, UiTask } from '../../types';
 import { EmptyState } from '../../components/common/EmptyState';
 import { VerificationTimeline } from '../../components/task/VerificationTimeline';
 import { RewardStatusBadge } from '../../components/task/RewardStatusBadge';
+import { PostStatusBadge } from '../../components/task/PostStatusBadge';
 
 interface EnrichedSubmission extends TaskSubmission {
   uiTask: UiTask | null;
@@ -210,6 +211,7 @@ export const ContributorMyTasksPage: React.FC = () => {
                       {task && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-400">{task.platform}</span>
                       )}
+                      <PostStatusBadge status={s.post_status} lastCheckedAt={s.last_monitored_at} postUrl={s.platform_post_url} compact />
                       <span className="text-[10px] text-gray-400 dark:text-gray-500">
                         Submitted {new Date(s.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                       </span>

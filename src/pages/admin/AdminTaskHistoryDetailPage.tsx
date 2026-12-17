@@ -32,6 +32,7 @@ import { useAuth } from '../../context/AuthContext';
 import { humanizeAction } from '../../utils/auditLabels';
 import { RewardVerificationPanel } from '../../components/admin/RewardVerificationPanel';
 import { RewardStatusBadge } from '../../components/task/RewardStatusBadge';
+import { PostStatusBadge } from '../../components/task/PostStatusBadge';
 
 type Decision = 'approved' | 'rejected' | 'action_required';
 
@@ -235,6 +236,11 @@ export const AdminTaskHistoryDetailPage: React.FC = () => {
             <div className="bg-white rounded-full">
               <RewardStatusBadge status={data.status} rewardStatus={submission?.reward_status} />
             </div>
+            {submission?.post_status && (
+              <div className="bg-white rounded-full">
+                <PostStatusBadge status={submission.post_status} lastCheckedAt={submission.last_monitored_at} postUrl={submission.platform_post_url} />
+              </div>
+            )}
           </div>
         </div>
       </div>

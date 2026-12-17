@@ -25,6 +25,7 @@ import type { ContributorHistoryDetail, ContributorHistoryEvent } from '../../ap
 import { useMoney } from '../../hooks/useMoney';
 import { PlatformBrandIcon } from '../../components/common/PlatformBrandIcon';
 import { RewardStatusBadge } from '../../components/task/RewardStatusBadge';
+import { PostStatusBadge } from '../../components/task/PostStatusBadge';
 
 const ICONS: Record<ContributorHistoryEvent['kind'], React.ElementType> = {
   started: PlayCircle,
@@ -126,7 +127,10 @@ export const ContributorTaskHistoryDetailPage: React.FC = () => {
             {task?.platform ? <PlatformBrandIcon platform={task.platform} className="w-8 h-8" /> : <ClipboardList className="w-6 h-6 text-gray-400" />}
           </div>
           <div className="flex-1 min-w-0">
-            <RewardStatusBadge status={data.status} rewardStatus={data.reward_status} />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <RewardStatusBadge status={data.status} rewardStatus={data.reward_status} />
+              <PostStatusBadge status={data.submission?.post_status} lastCheckedAt={data.submission?.last_monitored_at} postUrl={data.submission?.post_url} />
+            </div>
             <h1 className="mt-1.5 text-lg sm:text-xl font-black text-gray-900 dark:text-gray-100 leading-snug">{task?.title ?? 'Task removed'}</h1>
             <p className="text-xs text-gray-500 dark:text-gray-400">
               {[task?.brand, task?.category, task?.platform].filter(Boolean).join(' · ')}
