@@ -17,7 +17,7 @@ interface AuthContextType {
    * Social sign-in: POST the provider ID token to /auth/social/{provider}
    * and persist the returned Sanctum token exactly like a password login.
    */
-  socialLogin: (provider: 'google' | 'apple', idToken: string, portal?: LoginPortal, extra?: { name?: string; email?: string }, terms?: TermsAcceptance) => Promise<UserRole | null>;
+  socialLogin: (provider: 'google' | 'apple', idToken: string, portal?: LoginPortal, extra?: { name?: string; email?: string }, terms?: TermsAcceptance, referralCode?: string) => Promise<UserRole | null>;
   register: (payload: RegisterPayload) => Promise<{ ok: boolean; message?: string; role?: UserRole }>;
   /**
    * Persist a { user, token } pair exactly like a login (used by the OTP
@@ -25,6 +25,13 @@ interface AuthContextType {
    * Returns the user's role for post-auth routing.
    */
   completeSession: (user: User, token: string) => UserRole;
+  /**
+   * Extend the session without a password: POST /auth/refresh, persist the
+   * fresh token. Falls back to re-validating via /auth/me when refresh
+   * fails (e.g. the backend hasn't deployed it yet). Returns true when the
+   * session is still valid afterwards.
+   */
+  refreshSession: () => Promise<boolean>;
   logout: () => void;
   updateUser: (user: User) => void;
   refreshMe: () => Promise<void>;
@@ -95,11 +102,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     idToken: string,
     portal?: LoginPortal,
     extra?: { name?: string; email?: string },
-    terms?: TermsAcceptance
+    terms?: TermsAcceptance,
+    referralCode?: string
   ): Promise<UserRole | null> => {
     setIsLoading(true);
     try {
-      const res = await authApi.socialLogin(provider, idToken, portal, extra, terms);
+      const res = await authApi.socialLogin(provider, idToken, portal, extra, terms, referralCode);
       if (res.success && res.data.user) {
         updateAndPersistUser(res.data.user);
         setToken(res.data.token);
@@ -153,6 +161,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem(ACTIVE_ROLE_KEY, user.role);
     setIsLoading(false);
     return user.role;
+  };
+
+  const refreshSession = async (): Promise<boolean> => {
+    try {
+      const res = await authApi.refresh();
+      if (res.success && res.data?.token) {
+        if (res.data.user) updateAndPersistUser(res.data.user);
+        setToken(res.data.token);
+        localStorage.setItem(TOKEN_KEY, res.data.token);
+        return true;
+      }
+    } catch {
+      // Refresh endpoint missing or failed — fall through to re-validation.
+    }
+    try {
+      const res = await authApi.me();
+      if (res.success && res.data?.user) {
+        updateAndPersistUser(res.data.user);
+        return true;
+      }
+    } catch {
+      // Session is dead; SESSION_EXPIRED_EVENT (on 401) handles the rest.
+    }
+    return false;
   };
 
   const logout = () => {
@@ -294,6 +326,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         socialLogin,
         register,
         completeSession,
+        refreshSession,
         logout,
         // Profile/KYC responses don't carry `permissions`; keep the current set.
         updateUser: (next: User) =>
